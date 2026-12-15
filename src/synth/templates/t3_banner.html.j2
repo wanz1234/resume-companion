@@ -1,0 +1,41 @@
+{#- Template 3: dải banner màu ở đầu trang (tên + liên hệ, chữ trắng),
+    bên dưới mỗi mục có tiêu đề nằm ở cột trái hẹp, nội dung ở bên phải.
+    (Khảo sát N1 thiếu kiểu CV có banner lớn nên thêm kiểu này.) -#}
+{% import "_macros.j2" as m %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  {{ m.page_css(style) }}
+  .banner { background: {{ style.accent }}; color: #fff; padding: 10mm 16mm 7mm;
+            text-align: {{ style.banner_align }}; }
+  h1 { font-size: 2.3em; margin: 0; letter-spacing: .5px; }
+  .role { font-size: 1.15em; margin: 2px 0 6px; opacity: .9; }
+  .sep { opacity: .6; }
+  .body { padding: 7mm 16mm; overflow-wrap: anywhere; }
+  section { margin-bottom: {{ style.gap }}px; }
+  section.gutter { display: grid; grid-template-columns: {{ style.gutter_w }}% 1fr; column-gap: 5mm; }
+  {{ m.heading_css("h2", style, style.accent) }}
+  section.gutter h2 { font-size: 1.05em; margin: 0; align-self: start; }
+</style>
+</head>
+<body>
+{% set fields = [cv.contact.email, cv.contact.phone, cv.contact.address, cv.contact.link] | select | list %}
+<div class="banner">
+  <header data-cls="contact_info">
+    <h1>{{ cv.contact.name }}</h1>
+    {% if cv.contact.role %}<div class="role">{{ cv.contact.role }}</div>{% endif %}
+    <p>{% for f in fields %}<span>{{ f }}</span>{% if not loop.last %}<span class="sep"> · </span>{% endif %}{% endfor %}</p>
+  </header>
+</div>
+<div class="body">
+  {% for s in cv.sections %}
+  <section data-cls="{{ s.cls }}" class="{{ 'gutter' if style.gutter else '' }}">
+    <h2>{{ s.title }}</h2>
+    <div>{{ m.section_body(s, style) }}</div>
+  </section>
+  {% endfor %}
+</div>
+</body>
+</html>

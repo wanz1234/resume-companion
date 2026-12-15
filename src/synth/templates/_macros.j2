@@ -1,0 +1,63 @@
+{#- Phần dùng chung cho mọi template: CSS cỡ trang/tiêu đề mục và cách hiển thị nội dung từng mục. -#}
+
+{% macro page_css(style) -%}
+  @page { size: {{ style.page }}; margin: 0; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: {{ style.page_w_mm }}mm; height: {{ style.page_h_mm }}mm; overflow: hidden;
+    font-family: {{ style.font }}; font-size: {{ style.size }}px;
+    color: #222; line-height: {{ style.lh }};
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  p { margin: 0; }
+  .entry { margin-bottom: 4px; }
+  .entry-head { display: flex; justify-content: space-between; gap: 8px; font-weight: bold; }
+  .entry-sub { font-style: italic; color: #555; }
+  .b { padding-left: 14px; text-indent: -10px; margin-top: 1px; }
+  .tags span { display: inline-block; margin: 0 10px 2px 0; }
+  .chips span { display: inline-block; margin: 0 5px 4px 0; padding: 1px 7px;
+                border-radius: 9px; background: {{ style.accent }}22; }
+  .bar-row { margin-bottom: 3px; }
+  .bar { height: 5px; background: #ddd; border-radius: 3px; }
+  .bar > div { height: 5px; background: {{ style.accent }}; border-radius: 3px; }
+{%- endmacro %}
+
+{#- Kiểu tiêu đề mục: underline (gạch dưới), plain (chỉ chữ), filled (nền màu), bar (vạch trái) -#}
+{% macro heading_css(sel, style, color) -%}
+  {{ sel }} {
+    font-size: 1.2em; margin: 0 0 4px; color: {{ color }};
+    text-transform: {{ style.case }};
+  {%- if style.head == "underline" %} border-bottom: 1px solid {{ color }};
+  {%- elif style.head == "filled" %} background: {{ color }}; color: #fff; padding: 1px 6px;
+  {%- elif style.head == "bar" %} border-left: 4px solid {{ color }}; padding-left: 6px;
+  {%- endif %}
+  }
+{%- endmacro %}
+
+{% macro section_body(s, style) -%}
+  {% if s.kind == "para" %}
+    {% for t in s["items"] %}<p>{{ t }}</p>{% endfor %}
+  {% elif s.kind == "entries" %}
+    {% for e in s["items"] %}
+    <div class="entry">
+      <div class="entry-head"><span>{{ e.head }}</span><span>{{ e.date }}</span></div>
+      <div class="entry-sub">{{ e.sub }}</div>
+      {% for b in e.bullets %}<div class="b">• {{ b }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+  {% elif s.kind == "tags" %}
+    {% if s.cls == "skills" and style.skill_view == "bars" %}
+      {% for t in s["items"] %}
+      <div class="bar-row"><div>{{ t }}</div><div class="bar"><div style="width: {{ 40 + (loop.index * 37) % 60 }}%"></div></div></div>
+      {% endfor %}
+    {% elif s.cls == "skills" and style.skill_view == "chips" %}
+      <div class="chips">{% for t in s["items"] %}<span>{{ t }}</span>{% endfor %}</div>
+    {% elif style.skill_view == "list" %}
+      {% for t in s["items"] %}<div class="b">• {{ t }}</div>{% endfor %}
+    {% else %}
+      <div class="tags">{% for t in s["items"] %}<span>{{ t }}</span>{% endfor %}</div>
+    {% endif %}
+  {% else %}
+    {% for t in s["items"] %}<div class="b">• {{ t }}</div>{% endfor %}
+  {% endif %}
+{%- endmacro %}

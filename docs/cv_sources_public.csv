@@ -1,0 +1,30 @@
+id,nguon,link_bo_du_lieu,giay_phep,ngon_ngu,so_trang,so_cot,loai_pdf
+real_001,kaggle snehaanbhawal,https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset,CC0,en,1,1,co chu
+real_002,kaggle snehaanbhawal,https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset,CC0,en,1,1,co chu
+real_003,kaggle snehaanbhawal,https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset,CC0,en,2,1,co chu
+real_004,kaggle snehaanbhawal,https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset,CC0,en,2,1,co chu
+real_005,kaggle snehaanbhawal,https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset,CC0,en,2,1,co chu
+real_006,kaggle snehaanbhawal,https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset,CC0,en,3,1,co chu
+real_007,kaggle snehaanbhawal,https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset,CC0,en,2,1,co chu
+real_008,kaggle snehaanbhawal,https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset,CC0,en,2,1,co chu
+real_010,huggingface LithiVR/Resumes,https://huggingface.co/datasets/LithiVR/Resumes,apache-2.0,en,1,1,co chu
+real_011,huggingface LithiVR/Resumes,https://huggingface.co/datasets/LithiVR/Resumes,apache-2.0,en,1,2,co chu
+real_012,huggingface LithiVR/Resumes,https://huggingface.co/datasets/LithiVR/Resumes,apache-2.0,en,1,2,co chu
+real_013,huggingface LithiVR/Resumes,https://huggingface.co/datasets/LithiVR/Resumes,apache-2.0,en,1,2,co chu
+real_014,huggingface LithiVR/Resumes,https://huggingface.co/datasets/LithiVR/Resumes,apache-2.0,en,1,2,co chu
+real_015,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,LPPL 1.3,en,2,2,co chu
+real_016,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,MIT,en,2,2,co chu
+real_017,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,LPPL,en,1,1,co chu
+real_018,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,CC BY 4.0,en,3,1,co chu
+real_019,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,LPPL 1.3,en,1,2,co chu
+real_020,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,MIT,en,3,1,co chu
+real_021,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,CC BY 4.0,en,1,1,co chu
+real_022,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,MIT,en,4,2,co chu
+real_023,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,LPPL,en,2,2,co chu
+real_024,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,CC BY 4.0,en,1,2,co chu
+real_025,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,CC BY-NC-SA 3.0,en,3,1,co chu
+real_026,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,MIT,en,1,1,co chu
+real_027,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,MIT,en,1,1,co chu
+real_028,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,Apache-2.0,en,1,2,co chu
+real_029,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,MIT,en,1,2,co chu
+real_030,overleaf gallery,https://www.overleaf.com/gallery/tagged/cv,LPPL 1.3,en,2,2,co chu

@@ -1,0 +1,85 @@
+{#- Template 2: hai cột, có cột phụ (sidebar) bên trái hoặc phải, giống cv04.
+    Liên hệ nằm ở dải trên cùng (rộng cả trang) hoặc ở đầu sidebar.
+    Mục nào vào sidebar do style.side_cls quyết định (chọn ngẫu nhiên trong generate.py). -#}
+{% import "_macros.j2" as m %}
+{% set side_text = "#fff" if style.side_bg == "dark" else "#222" %}
+{% set side_head = "#fff" if style.side_bg == "dark" else style.accent %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  {{ m.page_css(style) }}
+  .wrap { display: flex; flex-direction: column; height: 100%; }
+  .top { padding: 12mm 14mm 6mm; }
+  .top.line { border-bottom: 2px solid {{ style.accent }}; margin-bottom: 4mm; }
+  h1 { font-size: 2.1em; margin: 0; color: {{ style.accent }}; }
+  .role { font-size: 1.15em; margin: 2px 0 4px; color: #555; }
+  .sep { color: #999; }
+  .cols { flex: 1; display: flex;
+          flex-direction: {{ "row" if style.side == "left" else "row-reverse" }}; }
+  .side { width: {{ style.side_w }}%; box-sizing: border-box; padding: 8mm 6mm;
+          color: {{ side_text }}; overflow-wrap: anywhere;
+  {%- if style.side_bg == "dark" %} background: {{ style.accent }};
+  {%- elif style.side_bg == "light" %} background: {{ style.accent }}1a;
+  {%- else %} border-{{ "right" if style.side == "left" else "left" }}: 1px solid #ccc;
+  {%- endif %} }
+  .main { flex: 1; box-sizing: border-box; padding: 8mm 10mm; overflow-wrap: anywhere; }
+  .side .entry-sub { color: inherit; opacity: .85; }
+  .side .entry-head { display: block; }
+  .side .entry-head span { display: block; }
+  .side .chips span { background: {{ "#ffffff33" if style.side_bg == "dark" else style.accent ~ "22" }}; }
+  .side .bar { background: {{ "#ffffff55" if style.side_bg == "dark" else "#ddd" }}; }
+  .side .bar > div { background: {{ "#fff" if style.side_bg == "dark" else style.accent }}; }
+  section { margin-bottom: {{ style.gap }}px; }
+  .side header { margin-bottom: {{ style.gap + 6 }}px; }
+  .side header h1 { font-size: 1.6em; color: {{ side_head }}; }
+  .side header .role { color: inherit; opacity: .85; }
+  .side header div { margin-top: 2px; }
+  {{ m.heading_css(".main h2", style, style.accent) }}
+  {{ m.heading_css(".side h2", style, side_head) }}
+  {% if style.side_bg == "dark" and style.head == "filled" %}
+  .side h2 { background: #ffffff33; }
+  {% endif %}
+</style>
+</head>
+<body>
+{% set fields = [cv.contact.email, cv.contact.phone, cv.contact.address, cv.contact.link] | select | list %}
+<div class="wrap">
+  {% if style.contact_pos == "top" %}
+  <div class="top{{ ' line' if style.side_bg == 'none' }}">
+    <header data-cls="contact_info">
+      <h1>{{ cv.contact.name }}</h1>
+      {% if cv.contact.role %}<div class="role">{{ cv.contact.role }}</div>{% endif %}
+      <p>{% for f in fields %}<span>{{ f }}</span>{% if not loop.last %}<span class="sep"> | </span>{% endif %}{% endfor %}</p>
+    </header>
+  </div>
+  {% endif %}
+  <div class="cols">
+    <div class="side">
+      {% if style.contact_pos == "side" %}
+      <header data-cls="contact_info">
+        <h1>{{ cv.contact.name }}</h1>
+        {% if cv.contact.role %}<div class="role">{{ cv.contact.role }}</div>{% endif %}
+        {% for f in fields %}<div>{{ f }}</div>{% endfor %}
+      </header>
+      {% endif %}
+      {% for s in cv.sections if s.cls in style.side_cls %}
+      <section data-cls="{{ s.cls }}">
+        <h2>{{ s.title }}</h2>
+        {{ m.section_body(s, style) }}
+      </section>
+      {% endfor %}
+    </div>
+    <div class="main">
+      {% for s in cv.sections if s.cls not in style.side_cls %}
+      <section data-cls="{{ s.cls }}">
+        <h2>{{ s.title }}</h2>
+        {{ m.section_body(s, style) }}
+      </section>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

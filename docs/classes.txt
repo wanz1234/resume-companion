@@ -1,0 +1,9 @@
+contact_info
+summary
+education
+experience
+skills
+projects
+certs_awards
+publications
+other
