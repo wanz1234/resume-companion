@@ -96,6 +96,10 @@ Hai cách, chấm bằng token F1 giữa chữ dự đoán và chữ trong box g
 
 [`docs/week4_log.md`](docs/week4_log.md).
 
+### 6.3 Số liệu bổ sung
+
+So sánh YOLO, PyMuPDF và Gemini trên cùng thước đo, kèm tốc độ, kích thước model và kết quả trên ảnh scan / giả ảnh chụp: [`docs/bao_cao_so_lieu_v1.md`](docs/bao_cao_so_lieu_v1.md).
+
 ## 7. Hạn chế
 
 - Tập test nhỏ (30 CV, 48 trang), phần lớn là CV mẫu/template, chỉ 1 CV tiếng Việt.

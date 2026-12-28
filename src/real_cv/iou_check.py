@@ -4,7 +4,7 @@ import argparse
 import json
 import re
 from pathlib import Path
-
+"""
 
 def load(path):
     """-> {trang: [(class, x0, y0, x1, y1), ...]} toa do 0-1, ban annotation moi nhat."""

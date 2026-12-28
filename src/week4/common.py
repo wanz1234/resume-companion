@@ -20,6 +20,11 @@ OUT_DIR = PRIVATE / "week4"
 GT_DIR = OUT_DIR / "gt"
 PYMUPDF_DIR = OUT_DIR / "pymupdf"
 GEMINI_DIR = OUT_DIR / "gemini"
+YOLO_DIR = OUT_DIR / "yolo"
+DIRTY_DIR = OUT_DIR / "dirty"        # ảnh scan / ảnh chụp mô phỏng
+DIRTY_OUT = OUT_DIR / "dirty_out"    # kết quả các cách trên ảnh đó
+VARIANTS = ["clean", "scan", "noise", "photo"]
+YOLO_CONFS = {"yolo": 0.701, "yolo_conf025": 0.25}  # chính (chọn trên val), phụ (mặc định)
 METADATA = Path("docs/real_cv_metadata.csv")
 SKIP_PAGES_FILE = Path("docs/real_cv_loai_trang.txt")
 

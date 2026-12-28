@@ -10,8 +10,8 @@ from datetime import datetime
 
 import pymupdf
 
-from common import (CLASSES, EXCLUDED_CVS, GEMINI_DIR, PDF_DIR, check_root, kept_pages,
-                    list_cvs, load_columns, save_json, skipped_pages)
+from common import (CLASSES, DIRTY_DIR, DIRTY_OUT, EXCLUDED_CVS, GEMINI_DIR, PDF_DIR, VARIANTS,
+                    check_root, kept_pages, list_cvs, load_columns, save_json, skipped_pages)
 
 PROMPT = """You are given a resume (CV) as a PDF.
 Split its text into these 9 sections and return ONLY a JSON object with exactly these keys:
@@ -52,6 +52,14 @@ def pdf_bytes_without_skipped(cv_id, skip):
     return doc.tobytes(), len(keep)
 
 
+def image_parts(types, variant, cv_id):
+    """Các ảnh trang của một CV trong bộ ảnh (clean/scan/noise/photo), theo thứ tự trang."""
+    files = sorted((DIRTY_DIR / variant).glob(f"{cv_id}_p*.jpg"), key=lambda f: int(f.stem.split("_p")[1]))
+    if not files:
+        raise SystemExit(f"Không thấy ảnh {variant} của {cv_id}. Chạy make_dirty.py trước.")
+    return [types.Part.from_bytes(data=f.read_bytes(), mime_type="image/jpeg") for f in files]
+
+
 def pick_balanced(cvs, n, seed=0):
     cols = load_columns()
     one = [c for c in cvs if cols.get(c) == "1"]
@@ -66,7 +74,7 @@ def pick_balanced(cvs, n, seed=0):
     return sorted(chosen)
 
 
-def call_with_retry(client, types, model, pdf, max_tries=5):
+def call_with_retry(client, types, model, parts, prompt, max_tries=5):
     config = types.GenerateContentConfig(
         response_mime_type="application/json",
         response_schema=make_schema(types),
@@ -74,15 +82,19 @@ def call_with_retry(client, types, model, pdf, max_tries=5):
     wait = 30
     for attempt in range(1, max_tries + 1):
         try:
-            return client.models.generate_content(
+            t = time.time()
+            resp = client.models.generate_content(
                 model=model,
-                contents=[types.Part.from_bytes(data=pdf, mime_type="application/pdf"), PROMPT],
+                contents=[*parts, prompt],
                 config=config,
             )
+            return resp, time.time() - t  # chỉ tính lần gọi thành công, không tính lúc chờ
         except Exception as e:  # 429 = vượt giới hạn, 5xx = máy chủ bận
             code = getattr(e, "code", None)
-            if code in (429, 500, 502, 503, 504) and attempt < max_tries:
-                print(f"    lỗi {code}, chờ {wait}s rồi thử lại ({attempt}/{max_tries})")
+            if code is None and "timeout" in type(e).__name__.lower():
+                code = "quá giờ"
+            if code in (429, 500, 502, 503, 504, "quá giờ") and attempt < max_tries:
+                print(f"    lỗi {code}, chờ {wait}s rồi thử lại ({attempt}/{max_tries})", flush=True)
                 time.sleep(wait)
                 wait *= 2
                 continue
@@ -97,6 +109,8 @@ def main():
                     help="chỉ chạy N CV (nửa 1 cột, nửa 2 cột); 0 = tất cả")
     ap.add_argument("--cvs", nargs="*", help="chỉ chạy các CV này, vd real_001 real_002")
     ap.add_argument("--sleep", type=float, default=15, help="giây nghỉ giữa 2 lần gọi")
+    ap.add_argument("--timeout", type=float, default=180, help="giây chờ tối đa cho một lần gọi")
+    ap.add_argument("--variant", choices=VARIANTS, help="gửi ảnh của bộ này thay cho PDF")
     ap.add_argument("--list-models", action="store_true")
     args = ap.parse_args()
 
@@ -104,7 +118,8 @@ def main():
         sys.exit("Chưa đặt biến môi trường GEMINI_API_KEY (xem hướng dẫn).")
     from google import genai
     from google.genai import types
-    client = genai.Client()  # tự đọc GEMINI_API_KEY
+    # tự đọc GEMINI_API_KEY; quá --timeout giây không trả lời thì bỏ lần gọi đó và thử lại
+    client = genai.Client(http_options=types.HttpOptions(timeout=int(args.timeout * 1000)))
 
     if args.list_models:
         for m in client.models.list():
@@ -125,17 +140,24 @@ def main():
     assert not EXCLUDED_CVS & set(cvs)
     print(f"Model {args.model}, {len(cvs)} CV x {args.runs} lần: {cvs}")
 
+    out_dir = DIRTY_OUT / args.variant / "gemini" if args.variant else GEMINI_DIR
+    prompt = PROMPT.replace("as a PDF", "as page images") if args.variant else PROMPT
     n_call = n_fail = 0
     for k in range(1, args.runs + 1):
         for cv_id in cvs:
-            out = GEMINI_DIR / f"{cv_id}_run{k}.json"
+            out = out_dir / f"{cv_id}_run{k}.json"
             if out.exists():
                 continue
-            pdf, n_pages = pdf_bytes_without_skipped(cv_id, skip)
+            if args.variant:
+                parts = image_parts(types, args.variant, cv_id)
+                n_pages = len(parts)
+            else:
+                pdf, n_pages = pdf_bytes_without_skipped(cv_id, skip)
+                parts = [types.Part.from_bytes(data=pdf, mime_type="application/pdf")]
             print(f"  run {k} {cv_id} ({n_pages} trang)...", flush=True)
             t0 = time.time()
             try:
-                resp = call_with_retry(client, types, args.model, pdf)
+                resp, last_try = call_with_retry(client, types, args.model, parts, prompt)
             except Exception as e:
                 print(f"    THẤT BẠI: {type(e).__name__}: {str(e)[:200]}")
                 n_fail += 1
@@ -153,13 +175,15 @@ def main():
                 "cv": cv_id, "run": k, "model": args.model,
                 "time": datetime.now().isoformat(timespec="seconds"),
                 "seconds": round(time.time() - t0, 1),
+                "seconds_last_try": round(last_try, 2),
                 "prompt_tokens": getattr(usage, "prompt_token_count", None),
                 "output_tokens": getattr(usage, "candidates_token_count", None),
                 "raw_text": raw, "parsed": parsed,
             })
+            print(f"    xong sau {last_try:.0f}s", flush=True)
             n_call += 1
             time.sleep(args.sleep)
-    print(f"Xong: {n_call} lần gọi mới, {n_fail} thất bại -> {GEMINI_DIR}")
+    print(f"Xong: {n_call} lần gọi mới, {n_fail} thất bại -> {out_dir}")
     if n_fail:
         print("Chạy lại đúng lệnh trên để thử lại các CV thất bại.")
 
